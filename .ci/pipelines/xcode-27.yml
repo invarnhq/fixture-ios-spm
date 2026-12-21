@@ -1,0 +1,30 @@
+format_version: '1'
+
+meta:
+  cibuild.io:
+    stack: macos-xcode-27
+    machine_type: performance
+    platform: ios
+
+app:
+  envs:
+    - PROJECT_PATH: IosSpmDemo.xcodeproj
+    - SCHEME: IosSpmDemo
+
+workflows:
+  # Tests on the simulator the build tool picks from what is installed.
+  test-auto:
+    steps:
+      - xcode-test@1.0.0:
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: $SCHEME
+            destination: auto
+
+  # Tests on the test step's own default device, which asks for the newest iOS.
+  test-default:
+    steps:
+      - xcode-test@1.0.0:
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: $SCHEME
