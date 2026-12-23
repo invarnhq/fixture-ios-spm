@@ -39,7 +39,7 @@ final class IosSpmDemoUITests: XCTestCase {
             swipes += 1
         }
         XCTAssertTrue(last.isHittable, "Zip Ties never scrolled into view")
-        XCTAssertTrue(last.label.contains("Zip Ties"))
+        XCTAssertTrue(last.label.contains("Zip Ties"), "label is \"\(last.label)\"")
     }
 
     func testSearchNarrowsTheList() {
@@ -54,7 +54,7 @@ final class IosSpmDemoUITests: XCTestCase {
         openCatalog()
         search("creme brulee")
         waitForLabel(element("catalog.count"), "1 item")
-        XCTAssertTrue(element("catalog.row.27").label.contains("Crème Brûlée Torch"))
+        XCTAssertTrue(element("catalog.row.27").label.contains("Crème Brûlée Torch"), "label is \"\(element("catalog.row.27").label)\"")
     }
 
     func testSearchWithNoMatchShowsEmptyState() {
@@ -85,8 +85,8 @@ final class IosSpmDemoUITests: XCTestCase {
         let name = element("detail.name")
         XCTAssertTrue(name.waitForExistence(timeout: timeout))
         XCTAssertEqual(name.label, "Cast Iron Pan")
-        XCTAssertTrue(element("detail.price").label.contains("$34.50"))
-        XCTAssertTrue(element("detail.slug").label.contains("cast-iron-pan"))
+        XCTAssertTrue(element("detail.price").label.contains("$34.50"), "label is \"\(element("detail.price").label)\"")
+        XCTAssertTrue(element("detail.slug").label.contains("cast-iron-pan"), "label is \"\(element("detail.slug").label)\"")
 
         let favorite = app.buttons["detail.favorite"]
         XCTAssertEqual(favorite.label, "Add to favorites")
@@ -151,7 +151,11 @@ final class IosSpmDemoUITests: XCTestCase {
         app.buttons["form.submit"].tap()
         let success = element("form.success")
         XCTAssertTrue(success.waitForExistence(timeout: timeout))
-        XCTAssertTrue(success.label.contains("Welcome, Ada!"))
+        // The success message is one element, so the greeting is read once and
+        // no icon child can be matched in its place.
+        let matches = app.descendants(matching: .any).matching(identifier: "form.success")
+        XCTAssertEqual(matches.count, 1, "form.success is on \(matches.count) elements: \(matches.allElementsBoundByIndex.map(\.label))")
+        XCTAssertEqual(success.label, "Welcome, Ada!", "form.success label is \"\(success.label)\"")
         XCTAssertFalse(element("form.error.email").exists)
     }
 
@@ -177,7 +181,7 @@ final class IosSpmDemoUITests: XCTestCase {
 
     func testHidingPricesRemovesThemFromTheCatalog() {
         openCatalog()
-        XCTAssertTrue(element("catalog.row.1").label.contains("$2.49"))
+        XCTAssertTrue(element("catalog.row.1").label.contains("$2.49"), "label is \"\(element("catalog.row.1").label)\"")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         openSettings()
@@ -186,7 +190,7 @@ final class IosSpmDemoUITests: XCTestCase {
         waitForLabel(element("home.settingsSummary"), "Prices hidden, regular rows")
 
         openCatalog()
-        XCTAssertFalse(element("catalog.row.1").label.contains("$2.49"))
+        XCTAssertFalse(element("catalog.row.1").label.contains("$2.49"), "label is \"\(element("catalog.row.1").label)\"")
     }
 
     func testSettingsSurviveARelaunch() {
