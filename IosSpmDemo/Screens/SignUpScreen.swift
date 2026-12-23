@@ -33,9 +33,18 @@ struct SignUpScreen: View {
             }
             if let greeting {
                 Section {
-                    Label(greeting, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                        .accessibilityIdentifier("form.success")
+                    // One accessibility element that reads the greeting. Without
+                    // this, the check mark is its own element that VoiceOver reads
+                    // as "Selected", and the identifier lands on both children.
+                    Label {
+                        Text(greeting)
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill")
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(.green)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("form.success")
                 }
             }
         }
