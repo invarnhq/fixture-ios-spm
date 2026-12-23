@@ -1,0 +1,22 @@
+format_version: '1'
+
+meta:
+  cibuild.io:
+    stack: macos-xcode-27
+    machine_type: performance
+    platform: ios
+
+app:
+  envs:
+    - PROJECT_PATH: IosSpmDemo.xcodeproj
+    - SCHEME: IosSpmDemo
+
+workflows:
+  # The whole test suite: unit tests (XCTest and Swift Testing), picture
+  # comparisons and UI tests, on the test step's own default device.
+  tests:
+    steps:
+      - xcode-test@1.0.0:
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: $SCHEME
