@@ -44,15 +44,28 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.invarn.fixtures.IosSpmDemoTests
 
+  IosSpmDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: IosSpmDemoUITests
+    dependencies:
+      - target: IosSpmDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.invarn.fixtures.IosSpmDemoUITests
+
 schemes:
   IosSpmDemo:
     build:
       targets:
         IosSpmDemo: all
         IosSpmDemoTests: [test]
+        IosSpmDemoUITests: [test]
     test:
       targets:
         - IosSpmDemoTests
+        - IosSpmDemoUITests
       gatherCoverageData: true
       coverageTargets:
         - IosSpmDemo

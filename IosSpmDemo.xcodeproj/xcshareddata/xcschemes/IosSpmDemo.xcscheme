@@ -35,6 +35,20 @@
                ReferencedContainer = "container:IosSpmDemo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9E94F9155D25D30109E53989"
+               BuildableName = "IosSpmDemoUITests.xctest"
+               BlueprintName = "IosSpmDemoUITests"
+               ReferencedContainer = "container:IosSpmDemo.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -62,6 +76,17 @@
                BlueprintIdentifier = "C8C7FA02002B1B223AF20710"
                BuildableName = "IosSpmDemoTests.xctest"
                BlueprintName = "IosSpmDemoTests"
+               ReferencedContainer = "container:IosSpmDemo.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9E94F9155D25D30109E53989"
+               BuildableName = "IosSpmDemoUITests.xctest"
+               BlueprintName = "IosSpmDemoUITests"
                ReferencedContainer = "container:IosSpmDemo.xcodeproj">
             </BuildableReference>
          </TestableReference>
