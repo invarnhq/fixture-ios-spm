@@ -20,3 +20,14 @@ workflows:
           inputs:
             project_path: $PROJECT_PATH
             scheme: $SCHEME
+
+  # The same suite, asked to run on a device and iOS version that build
+  # machines no longer keep. The test step runs it on the nearest one
+  # installed and says so.
+  stand-in:
+    steps:
+      - xcode-test@1.0.0:
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: $SCHEME
+            destination: platform=iOS Simulator,name=iPhone 14,OS=18.2
