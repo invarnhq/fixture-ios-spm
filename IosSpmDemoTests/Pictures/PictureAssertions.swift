@@ -33,6 +33,40 @@ enum PictureCheck {
     static let referencesDirectory = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .appendingPathComponent("References", isDirectory: true)
+
+    /// Longest time to wait for the first draw before giving up and letting the tests run.
+    static let firstDrawLimit: TimeInterval = 120
+
+    @MainActor private static var firstDrawDone = false
+
+    /// Waits, once per test process, until off-screen drawing works.
+    ///
+    /// On a freshly started simulator the test process has to set up its
+    /// graphics pipeline on its very first draw. That can take from a few
+    /// seconds to well over half a minute on a busy machine. `ImageRenderer`
+    /// only waits about 4 seconds, then hands back an empty picture, so the
+    /// first picture test of a run would fail with 0% of pixels matching.
+    ///
+    /// This draws a small plain white square, throwing the result away, until
+    /// a draw comes back with real pixels in it. If that has not happened
+    /// within `firstDrawLimit` seconds it stops waiting without failing, and
+    /// the real tests report whatever they see.
+    @MainActor
+    static func waitForFirstDraw() {
+        guard !firstDrawDone else { return }
+        firstDrawDone = true
+
+        let deadline = Date().addingTimeInterval(firstDrawLimit)
+        repeat {
+            let renderer = ImageRenderer(content: Color.white.frame(width: 8, height: 8))
+            renderer.scale = scale
+            renderer.isOpaque = true
+            if let image = renderer.cgImage, image.width > 0, image.height > 0,
+               let bitmap = Bitmap(image), bitmap.hasVisiblePixel {
+                return
+            }
+        } while Date() < deadline
+    }
 }
 
 /// An RGBA8 copy of an image in sRGB, so two images can be compared byte for byte.
@@ -58,6 +92,14 @@ struct Bitmap {
         width = w
         height = h
         bytes = data
+    }
+
+    /// True when at least one pixel is not blank. An empty draw comes back all
+    /// zeros (transparent or black), so any pixel with colour and alpha counts.
+    var hasVisiblePixel: Bool {
+        stride(from: 0, to: bytes.count, by: 4).contains { base in
+            bytes[base + 3] > 0 && (bytes[base] > 0 || bytes[base + 1] > 0 || bytes[base + 2] > 0)
+        }
     }
 
     /// Share of pixels whose channels all differ by at most `tolerance`.
@@ -118,6 +160,10 @@ extension XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
+        // The first draw of a test process can be very slow; wait for it once
+        // before drawing anything that gets compared.
+        PictureCheck.waitForFirstDraw()
+
         let framed = view
             .frame(width: size.width, height: size.height)
             .background(Color.white)
