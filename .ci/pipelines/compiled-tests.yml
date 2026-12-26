@@ -1,0 +1,46 @@
+format_version: '1'
+
+meta:
+  cibuild.io:
+    stack: macos-xcode-27
+    machine_type: performance
+    platform: ios
+
+app:
+  envs:
+    - PROJECT_PATH: IosSpmDemo.xcodeproj
+    - SCHEME: IosSpmDemo
+
+workflows:
+  # Compiles the tests in one step and runs them in the next, with no device
+  # named. A test that fails stops the build.
+  compiled:
+    steps:
+      - xcode-build-for-test@1.0.0:
+          title: Build for Testing
+          is_skippable: true
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: $SCHEME
+            configuration: Debug
+            destination: generic/platform=iOS Simulator
+            xcodebuild_options: ARCHS=arm64
+      - xcode-test-without-building@1.0.0:
+          title: Run Tests
+
+  # The same two steps, with a scheme that does not exist, so no tests are
+  # compiled. The compile step is skippable and the build goes on; the run
+  # step has nothing to run, says so and passes.
+  nothing-compiled:
+    steps:
+      - xcode-build-for-test@1.0.0:
+          title: Build for Testing
+          is_skippable: true
+          inputs:
+            project_path: $PROJECT_PATH
+            scheme: NoSuchScheme
+            configuration: Debug
+            destination: generic/platform=iOS Simulator
+            xcodebuild_options: ARCHS=arm64
+      - xcode-test-without-building@1.0.0:
+          title: Run Tests
